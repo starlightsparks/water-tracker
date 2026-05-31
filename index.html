@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Water Tracker</title>
+
+<style>
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #191919;
+    font-family: "Times New Roman", serif;
+    color: white;
+}
+
+.widget {
+    width: 320px;
+    background: #242424;
+    border-radius: 24px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+h2 {
+    margin: 0 0 24px;
+    text-align: center;
+    font-weight: normal;
+    letter-spacing: 1px;
+}
+
+.progress-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.progress-ring {
+    position: relative;
+    width: 160px;
+    height: 160px;
+}
+
+.progress-ring svg {
+    transform: rotate(-90deg);
+}
+
+.progress-ring circle {
+    fill: none;
+    stroke-width: 8;
+}
+
+.track {
+    stroke: #333;
+}
+
+.fill {
+    stroke: #38294a;
+    stroke-linecap: round;
+    stroke-dasharray: 377;
+    stroke-dashoffset: 377;
+    transition: stroke-dashoffset 0.4s ease;
+}
+
+.progress-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.percent {
+    font-size: 30px;
+}
+
+.amount {
+    font-size: 14px;
+    opacity: 0.75;
+    margin-top: 4px;
+}
+
+.goal {
+    font-size: 13px;
+    opacity: 0.55;
+    margin-top: 2px;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    background: #38294a;
+    color: white;
+    font-family: inherit;
+    font-size: 15px;
+    transition: opacity 0.2s;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.reset {
+    width: 100%;
+}
+</style>
+</head>
+<body>
+
+<div class="widget">
+
+    <h2>Water Tracker</h2>
+
+    <div class="progress-wrapper">
+        <div class="progress-ring">
+
+            <svg width="160" height="160">
+                <circle class="track" cx="80" cy="80" r="60"></circle>
+                <circle class="fill" id="ring" cx="80" cy="80" r="60"></circle>
+            </svg>
+
+            <div class="progress-text">
+                <div class="percent" id="percent">0%</div>
+                <div class="amount" id="amount">0 mL</div>
+                <div class="goal">Goal: 2000 mL</div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="addWater(420)">+420 mL</button>
+        <button onclick="addWater(-420)">−420 mL</button>
+    </div>
+
+    <button class="reset" onclick="resetTracker()">
+        Reset Day
+    </button>
+
+</div>
+
+<script>
+const GOAL = 2000;
+
+let water = Number(localStorage.getItem("water")) || 0;
+
+const today = new Date().toDateString();
+const lastDate = localStorage.getItem("lastDate");
+
+if (lastDate !== today) {
+    water = 0;
+    localStorage.setItem("water", 0);
+    localStorage.setItem("lastDate", today);
+}
+
+const circumference = 2 * Math.PI * 60;
+
+function updateUI() {
+    const percent = Math.min((water / GOAL) * 100, 100);
+
+    document.getElementById("percent").textContent =
+        Math.round(percent) + "%";
+
+    document.getElementById("amount").textContent =
+        water + " mL";
+
+    const offset =
+        circumference - (percent / 100) * circumference;
+
+    document.getElementById("ring").style.strokeDashoffset =
+        offset;
+
+    localStorage.setItem("water", water);
+}
+
+function addWater(amount) {
+    water = Math.max(0, water + amount);
+    updateUI();
+}
+
+function resetTracker() {
+    water = 0;
+    updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
